@@ -1,0 +1,609 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--pink:#D4537E;--pink-l:#FBEAF0;--pink-m:#F4C0D1;--teal:#1D9E75;--teal-l:#E1F5EE;--purple:#7F77DD;--purple-l:#EEEDFE;--amber:#BA7517;--amber-l:#FAEEDA;--green:#639922;--green-l:#EAF3DE;--coral:#D85A30;--coral-l:#FAECE7;--gray-l:#F1EFE8;--gray:#888780}
+body{font-family:var(--font-sans,system-ui,sans-serif)}
+.app{max-width:420px;margin:0 auto;min-height:100vh;background:var(--color-background-tertiary);padding-bottom:80px}
+.header{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:16px 20px 12px;position:sticky;top:0;z-index:10}
+.header-top{display:flex;align-items:center;justify-content:space-between}
+.date-label{font-size:13px;color:var(--color-text-secondary)}
+.greeting{font-size:20px;font-weight:500;color:var(--color-text-primary);margin-top:2px}
+.streak-badge{background:var(--amber-l);color:var(--amber);font-size:12px;font-weight:500;padding:4px 10px;border-radius:20px}
+.progress-bar-wrap{margin-top:12px;background:var(--color-border-tertiary);border-radius:8px;height:6px;overflow:hidden}
+.progress-bar{height:6px;border-radius:8px;background:linear-gradient(90deg,var(--pink),var(--purple));transition:width 0.4s}
+.progress-label{display:flex;justify-content:space-between;margin-top:5px}
+.progress-label span{font-size:11px;color:var(--color-text-secondary)}
+.nav-tabs{display:flex;gap:0;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);overflow-x:auto}
+.nav-tab{flex:1;min-width:60px;padding:10px 4px;font-size:12px;text-align:center;color:var(--color-text-secondary);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.nav-tab.active{color:var(--pink);border-bottom:2px solid var(--pink);font-weight:500}
+.section{padding:16px}
+.routine-block{background:var(--color-background-primary);border-radius:var(--border-radius-lg,12px);border:0.5px solid var(--color-border-tertiary);margin-bottom:12px;overflow:hidden}
+.routine-header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer}
+.routine-title-row{display:flex;align-items:center;gap:8px}
+.routine-dot{width:10px;height:10px;border-radius:50%}
+.routine-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.routine-meta{font-size:11px;color:var(--color-text-secondary);margin-top:1px}
+.routine-right{display:flex;align-items:center;gap:8px}
+.routine-pct{font-size:13px;font-weight:500}
+.chevron{font-size:12px;color:var(--color-text-secondary);transition:transform 0.2s}
+.chevron.open{transform:rotate(180deg)}
+.task-list{border-top:0.5px solid var(--color-border-tertiary)}
+.task-item{display:flex;align-items:center;padding:10px 14px;gap:10px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.task-item:last-child{border-bottom:none}
+.task-check{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--color-border-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s}
+.task-check.done{border-color:var(--teal);background:var(--teal)}
+.task-check.done::after{content:'';width:6px;height:4px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(-45deg) translateY(-1px)}
+.task-info{flex:1}
+.task-name{font-size:14px;color:var(--color-text-primary);transition:all 0.2s}
+.task-name.done{text-decoration:line-through;color:var(--color-text-secondary)}
+.task-sub{font-size:11px;color:var(--color-text-secondary);margin-top:1px}
+.task-actions{display:flex;gap:4px}
+.task-btn{width:28px;height:28px;border:none;background:none;cursor:pointer;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--color-text-secondary);font-size:13px}
+.task-btn:hover{background:var(--color-background-secondary)}
+.add-task-row{display:flex;align-items:center;padding:10px 14px;gap:8px}
+.add-task-input{flex:1;border:none;background:none;font-size:14px;color:var(--color-text-primary);outline:none}
+.add-task-input::placeholder{color:var(--color-text-secondary)}
+.add-task-btn{width:24px;height:24px;border-radius:50%;background:var(--pink);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;line-height:1}
+.fab{position:fixed;bottom:88px;right:calc(50% - 196px);width:52px;height:52px;border-radius:50%;background:var(--pink);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;box-shadow:0 4px 16px rgba(212,83,126,0.35);z-index:20}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:420px;background:var(--color-background-primary);border-top:0.5px solid var(--color-border-tertiary);display:flex;padding:8px 0 16px;z-index:10}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;background:none;border:none}
+.bnav-icon{font-size:20px;line-height:1}
+.bnav-label{font-size:10px;color:var(--color-text-secondary)}
+.bnav-item.active .bnav-label{color:var(--pink)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:30;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--color-background-primary);border-radius:20px 20px 0 0;width:100%;max-width:420px;padding:20px;max-height:90vh;overflow-y:auto}
+.modal-handle{width:36px;height:4px;border-radius:2px;background:var(--color-border-secondary);margin:0 auto 16px}
+.modal-title{font-size:17px;font-weight:500;margin-bottom:16px;color:var(--color-text-primary)}
+.form-field{margin-bottom:14px}
+.form-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:5px;display:block}
+.form-input{width:100%;padding:10px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md,8px);font-size:14px;background:var(--color-background-secondary);color:var(--color-text-primary);outline:none}
+.form-input:focus{border-color:var(--pink)}
+.color-row{display:flex;gap:8px;flex-wrap:wrap}
+.color-dot{width:28px;height:28px;border-radius:50%;cursor:pointer;border:3px solid transparent}
+.color-dot.selected{border-color:var(--color-text-primary)}
+.btn-row{display:flex;gap:8px;margin-top:4px}
+.btn-primary{flex:1;padding:11px;background:var(--pink);color:#fff;border:none;border-radius:var(--border-radius-md,8px);font-size:14px;font-weight:500;cursor:pointer}
+.btn-secondary{flex:1;padding:11px;background:var(--color-background-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md,8px);font-size:14px;cursor:pointer}
+.pomodoro-card{background:var(--color-background-primary);border-radius:var(--border-radius-lg,12px);border:0.5px solid var(--color-border-tertiary);padding:24px 16px;text-align:center;margin-bottom:12px}
+.pom-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.pom-task-name{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:20px}
+.pom-ring{position:relative;width:160px;height:160px;margin:0 auto 20px}
+.pom-ring svg{transform:rotate(-90deg)}
+.pom-ring-track{fill:none;stroke:var(--color-border-tertiary);stroke-width:8}
+.pom-ring-fill{fill:none;stroke:var(--pink);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 0.5s linear}
+.pom-time{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:34px;font-weight:500;color:var(--color-text-primary);letter-spacing:1px}
+.pom-phase{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--color-text-secondary);white-space:nowrap}
+.pom-controls{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:20px}
+.pom-btn{width:48px;height:48px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px}
+.pom-btn-main{background:var(--pink);color:#fff;width:60px;height:60px;font-size:24px}
+.pom-btn-sec{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.pom-sessions{display:flex;gap:6px;justify-content:center}
+.pom-dot{width:10px;height:10px;border-radius:50%;background:var(--color-border-secondary)}
+.pom-dot.done{background:var(--pink)}
+.pom-mode-row{display:flex;gap:6px;justify-content:center;margin-bottom:16px}
+.pom-mode-btn{padding:5px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:none;font-size:12px;cursor:pointer;color:var(--color-text-secondary)}
+.pom-mode-btn.active{background:var(--pink-l);color:var(--pink);border-color:var(--pink-m)}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat-card{background:var(--color-background-primary);border-radius:var(--border-radius-lg,12px);border:0.5px solid var(--color-border-tertiary);padding:14px}
+.stat-icon{font-size:20px;margin-bottom:6px}
+.stat-val{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.stat-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.week-row{display:flex;gap:4px;margin-bottom:12px}
+.week-day{flex:1;text-align:center}
+.week-day-lbl{font-size:10px;color:var(--color-text-secondary);margin-bottom:5px}
+.week-day-bar{height:48px;border-radius:4px;background:var(--color-background-secondary);position:relative;overflow:hidden}
+.week-day-fill{position:absolute;bottom:0;left:0;right:0;background:var(--pink);border-radius:4px;opacity:0.8;transition:height 0.5s}
+.week-day.today .week-day-fill{background:var(--purple)}
+.week-day-pct{font-size:10px;color:var(--color-text-secondary);margin-top:3px}
+.habit-card{background:var(--color-background-primary);border-radius:var(--border-radius-lg,12px);border:0.5px solid var(--color-border-tertiary);padding:14px;margin-bottom:10px}
+.habit-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.habit-name{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.habit-streak{font-size:12px;color:var(--amber);background:var(--amber-l);padding:2px 8px;border-radius:10px}
+.habit-dots{display:flex;gap:4px}
+.habit-dot{width:26px;height:26px;border-radius:50%;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--color-text-secondary);cursor:pointer}
+.habit-dot.filled{background:var(--teal);border-color:var(--teal);color:#fff}
+.section-title{font-size:13px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px}
+.empty-state{text-align:center;padding:32px 16px;color:var(--color-text-secondary);font-size:14px}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;margin-right:4px}
+.notification-bar{background:var(--teal-l);border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.notification-bar span{font-size:13px;color:var(--teal)}
+</style>
+
+<div class="app" id="app">
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="date-label" id="dateLabel"></div>
+      <div class="greeting" id="greeting">Good morning, Roshni</div>
+    </div>
+    <div class="streak-badge" id="streakBadge">🔥 1 day</div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="mainProgress" style="width:0%"></div></div>
+  <div class="progress-label"><span id="progressText">0 of 0 tasks done</span><span id="progressPct">0%</span></div>
+</div>
+
+<div class="nav-tabs" id="navTabs">
+  <button class="nav-tab active" onclick="switchTab('today')">Today</button>
+  <button class="nav-tab" onclick="switchTab('habits')">Habits</button>
+  <button class="nav-tab" onclick="switchTab('pomodoro')">Pomodoro</button>
+  <button class="nav-tab" onclick="switchTab('stats')">Stats</button>
+</div>
+
+<div id="tab-today" class="section"></div>
+<div id="tab-habits" class="section" style="display:none"></div>
+<div id="tab-pomodoro" class="section" style="display:none"></div>
+<div id="tab-stats" class="section" style="display:none"></div>
+
+<button class="fab" id="fabBtn" onclick="openAddModal()">+</button>
+
+<div class="bottom-nav">
+  <button class="bnav-item active" onclick="switchTab('today');setActiveNav(this)">
+    <span class="bnav-icon">☀️</span><span class="bnav-label">Today</span>
+  </button>
+  <button class="bnav-item" onclick="switchTab('habits');setActiveNav(this)">
+    <span class="bnav-icon">🌱</span><span class="bnav-label">Habits</span>
+  </button>
+  <button class="bnav-item" onclick="switchTab('pomodoro');setActiveNav(this)">
+    <span class="bnav-icon">🍅</span><span class="bnav-label">Focus</span>
+  </button>
+  <button class="bnav-item" onclick="switchTab('stats');setActiveNav(this)">
+    <span class="bnav-icon">📊</span><span class="bnav-label">Stats</span>
+  </button>
+</div>
+</div>
+
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitle">Add new routine</div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const COLORS=['#D4537E','#1D9E75','#7F77DD','#BA7517','#D85A30','#378ADD','#639922'];
+const COLOR_NAMES=['Pink','Teal','Purple','Amber','Coral','Blue','Green'];
+
+let state={
+  routines:[
+    {id:1,name:'Morning Routine',color:'#D4537E',expanded:true,tasks:[
+      {id:101,name:'Meditation',sub:'10 min',done:false,pomCount:0},
+      {id:102,name:'Journaling',sub:'5 min',done:false,pomCount:0},
+      {id:103,name:'Exercise',sub:'30 min',done:false,pomCount:0},
+      {id:104,name:'Cold shower',sub:'5 min',done:false,pomCount:0},
+    ]},
+    {id:2,name:'Work Block',color:'#7F77DD',expanded:false,tasks:[
+      {id:201,name:'Check emails',sub:'',done:false,pomCount:0},
+      {id:202,name:'Deep work session',sub:'2 hrs',done:false,pomCount:0},
+      {id:203,name:'Team standup',sub:'9:30 AM',done:false,pomCount:0},
+    ]},
+    {id:3,name:'Evening Routine',color:'#1D9E75',expanded:false,tasks:[
+      {id:301,name:'Read',sub:'30 min',done:false,pomCount:0},
+      {id:302,name:'Plan tomorrow',sub:'10 min',done:false,pomCount:0},
+      {id:303,name:'Digital sunset',sub:'9 PM',done:false,pomCount:0},
+    ]},
+  ],
+  habits:[
+    {id:1,name:'Meditation',streak:5,color:'#D4537E',days:[1,1,1,1,1,0,0]},
+    {id:2,name:'Drink 8 glasses',streak:3,color:'#378ADD',days:[1,1,1,0,1,1,1]},
+    {id:3,name:'No social media',streak:2,color:'#7F77DD',days:[0,1,1,0,0,1,1]},
+    {id:4,name:'Gratitude log',streak:7,color:'#1D9E75',days:[1,1,1,1,1,1,1]},
+  ],
+  selectedColor:0,
+  modalMode:'routine',
+  pomPhase:'focus',
+  pomMins:25,
+  pomSecs:0,
+  pomRunning:false,
+  pomTimer:null,
+  pomSession:0,
+  pomTotalFocus:0,
+  pomFocusMins:{25:25,5:5,15:15},
+  pomSelectedTask:null,
+  weekData:[72,55,88,40,0,0,0],
+};
+
+function getTodayIdx(){return new Date().getDay()===0?6:new Date().getDay()-1}
+
+function getGreeting(){
+  const h=new Date().getHours();
+  if(h<12)return'Good morning';
+  if(h<17)return'Good afternoon';
+  return'Good evening';
+}
+
+function formatDate(){
+  return new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+}
+
+function allTasks(){return state.routines.flatMap(r=>r.tasks)}
+function doneTasks(){return allTasks().filter(t=>t.done).length}
+
+function updateProgress(){
+  const total=allTasks().length;
+  const done=doneTasks();
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('mainProgress').style.width=pct+'%';
+  document.getElementById('progressText').textContent=`${done} of ${total} tasks done`;
+  document.getElementById('progressPct').textContent=pct+'%';
+  document.getElementById('streakBadge').textContent=`🔥 ${Math.max(1,Math.floor(done/3))} day${Math.floor(done/3)!==1?'s':''}`;
+  state.weekData[Math.min(4,getTodayIdx())]=pct;
+}
+
+function renderToday(){
+  document.getElementById('greeting').textContent=getGreeting()+', Roshni';
+  document.getElementById('dateLabel').textContent=formatDate();
+  const el=document.getElementById('tab-today');
+  const done=doneTasks(),total=allTasks().length;
+  let html='';
+  if(done>0&&done===total){
+    html+=`<div class="notification-bar"><span>🎉 All done! Amazing work today!</span></div>`;
+  }
+  state.routines.forEach(r=>{
+    const rDone=r.tasks.filter(t=>t.done).length;
+    const rPct=r.tasks.length?Math.round(rDone/r.tasks.length*100):0;
+    html+=`<div class="routine-block">
+      <div class="routine-header" onclick="toggleRoutine(${r.id})">
+        <div class="routine-title-row">
+          <div class="routine-dot" style="background:${r.color}"></div>
+          <div>
+            <div class="routine-title">${r.name}</div>
+            <div class="routine-meta">${rDone}/${r.tasks.length} completed</div>
+          </div>
+        </div>
+        <div class="routine-right">
+          <span class="routine-pct" style="color:${r.color}">${rPct}%</span>
+          <span class="chevron ${r.expanded?'open':''}">▾</span>
+        </div>
+      </div>`;
+    if(r.expanded){
+      html+=`<div class="task-list">`;
+      r.tasks.forEach(t=>{
+        html+=`<div class="task-item">
+          <div class="task-check ${t.done?'done':''}" onclick="toggleTask(${r.id},${t.id})"></div>
+          <div class="task-info">
+            <div class="task-name ${t.done?'done':''}">${t.name}</div>
+            ${t.sub?`<div class="task-sub">${t.sub}</div>`:''}
+          </div>
+          <div class="task-actions">
+            <button class="task-btn" onclick="startPomForTask(${r.id},${t.id})" title="Pomodoro">🍅</button>
+            <button class="task-btn" onclick="deleteTask(${r.id},${t.id})">✕</button>
+          </div>
+        </div>`;
+      });
+      html+=`<div class="add-task-row">
+        <div class="task-check" style="border-style:dashed;opacity:0.4"></div>
+        <input class="add-task-input" placeholder="Add task..." id="newTask_${r.id}" onkeydown="if(event.key==='Enter')quickAddTask(${r.id})">
+        <button class="add-task-btn" onclick="quickAddTask(${r.id})">+</button>
+      </div>`;
+      html+=`</div>`;
+    }
+    html+=`</div>`;
+  });
+  el.innerHTML=html;
+  updateProgress();
+}
+
+function renderHabits(){
+  const days=['M','T','W','T','F','S','S'];
+  const el=document.getElementById('tab-habits');
+  let html=`<div class="section-title">This week</div>`;
+  state.habits.forEach(h=>{
+    html+=`<div class="habit-card">
+      <div class="habit-row">
+        <div class="habit-name" style="border-left:3px solid ${h.color};padding-left:8px">${h.name}</div>
+        <div class="habit-streak">🔥 ${h.streak} days</div>
+      </div>
+      <div class="habit-dots">`;
+    h.days.forEach((d,i)=>{
+      const tid=getTodayIdx();
+      html+=`<div class="habit-dot ${d?'filled':''}" style="${d?'background:'+h.color+';border-color:'+h.color:''}" onclick="toggleHabit(${h.id},${i})">
+        <span style="font-size:9px">${days[i]}</span>
+      </div>`;
+    });
+    html+=`</div></div>`;
+  });
+  html+=`<button class="btn-primary" style="width:100%;margin-top:4px" onclick="openAddModal('habit')">+ New habit</button>`;
+  el.innerHTML=html;
+}
+
+function renderPomodoro(){
+  const el=document.getElementById('tab-pomodoro');
+  const totalSecs=(state.pomPhase==='focus'?state.pomFocusMins.focus||25:state.pomPhase==='short'?5:15)*60;
+  const elapsed=totalSecs-(state.pomMins*60+state.pomSecs);
+  const r=70;const circ=2*Math.PI*r;
+  const offset=circ-(elapsed/totalSecs)*circ;
+  const phaseLabel=state.pomPhase==='focus'?'Focus time':state.pomPhase==='short'?'Short break':'Long break';
+  const taskName=state.pomSelectedTask?state.pomSelectedTask.name:'No task selected';
+  let html=`<div class="pomodoro-card">
+    <div class="pom-label">${phaseLabel}</div>
+    <div class="pom-task-name">${taskName}</div>
+    <div class="pom-mode-row">
+      <button class="pom-mode-btn ${state.pomPhase==='focus'?'active':''}" onclick="setPomPhase('focus')">Focus</button>
+      <button class="pom-mode-btn ${state.pomPhase==='short'?'active':''}" onclick="setPomPhase('short')">Short break</button>
+      <button class="pom-mode-btn ${state.pomPhase==='long'?'active':''}" onclick="setPomPhase('long')">Long break</button>
+    </div>
+    <div class="pom-ring">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <circle class="pom-ring-track" cx="80" cy="80" r="${r}"/>
+        <circle class="pom-ring-fill" cx="80" cy="80" r="${r}" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>
+      </svg>
+      <div class="pom-time">${String(state.pomMins).padStart(2,'0')}:${String(state.pomSecs).padStart(2,'0')}</div>
+      <div class="pom-phase">${phaseLabel}</div>
+    </div>
+    <div class="pom-controls">
+      <button class="pom-btn pom-btn-sec" onclick="resetPom()">↺</button>
+      <button class="pom-btn pom-btn-main" onclick="togglePom()">${state.pomRunning?'⏸':'▶'}</button>
+      <button class="pom-btn pom-btn-sec" onclick="skipPom()">⏭</button>
+    </div>
+    <div class="pom-sessions">`;
+  for(let i=0;i<4;i++){
+    html+=`<div class="pom-dot ${i<state.pomSession?'done':''}"></div>`;
+  }
+  html+=`</div></div>`;
+  html+=`<div class="section-title">Select a task</div>`;
+  state.routines.forEach(r=>{
+    r.tasks.filter(t=>!t.done).forEach(t=>{
+      const sel=state.pomSelectedTask&&state.pomSelectedTask.id===t.id;
+      html+=`<div class="routine-block" style="cursor:pointer;${sel?'border-color:'+r.color+';border-width:1.5px':''}" onclick="selectPomTask(${r.id},${t.id})">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 14px">
+          <div class="routine-dot" style="background:${r.color}"></div>
+          <div style="flex:1"><div style="font-size:14px;color:var(--color-text-primary)">${t.name}</div>
+          <div style="font-size:11px;color:var(--color-text-secondary)">${r.name}</div></div>
+          ${sel?`<span style="font-size:12px;color:${r.color}">Selected</span>`:''}
+        </div>
+      </div>`;
+    });
+  });
+  html+=`<div class="section-title" style="margin-top:16px">Today's focus</div>
+  <div class="stat-card" style="text-align:center">
+    <div class="stat-val">${Math.floor(state.pomTotalFocus/60)}h ${state.pomTotalFocus%60}m</div>
+    <div class="stat-lbl">Total focus time</div>
+  </div>`;
+  el.innerHTML=html;
+}
+
+function renderStats(){
+  const el=document.getElementById('tab-stats');
+  const total=allTasks().length;
+  const done=doneTasks();
+  const pct=total?Math.round(done/total*100):0;
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  let weekHtml=`<div class="week-row">`;
+  state.weekData.forEach((v,i)=>{
+    weekHtml+=`<div class="week-day ${i===Math.min(4,getTodayIdx())?'today':''}">
+      <div class="week-day-lbl">${days[i].slice(0,1)}</div>
+      <div class="week-day-bar"><div class="week-day-fill" style="height:${v}%"></div></div>
+      <div class="week-day-pct">${v}%</div>
+    </div>`;
+  });
+  weekHtml+=`</div>`;
+  let html=`<div class="section-title">This week</div>${weekHtml}
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-val">${done}</div><div class="stat-lbl">Tasks done</div></div>
+    <div class="stat-card"><div class="stat-icon">🎯</div><div class="stat-val">${pct}%</div><div class="stat-lbl">Completion rate</div></div>
+    <div class="stat-card"><div class="stat-icon">🍅</div><div class="stat-val">${state.pomSession}</div><div class="stat-lbl">Pomodoros</div></div>
+    <div class="stat-card"><div class="stat-icon">🌱</div><div class="stat-val">${state.habits.length}</div><div class="stat-lbl">Active habits</div></div>
+  </div>
+  <div class="section-title">Habit streaks</div>`;
+  state.habits.sort((a,b)=>b.streak-a.streak).forEach(h=>{
+    const barW=Math.min(100,h.streak/7*100);
+    html+=`<div class="routine-block" style="padding:12px 14px;display:flex;align-items:center;gap:10px">
+      <div class="routine-dot" style="background:${h.color}"></div>
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+          <span style="font-size:14px;color:var(--color-text-primary)">${h.name}</span>
+          <span style="font-size:12px;color:var(--color-text-secondary)">🔥 ${h.streak}</span>
+        </div>
+        <div style="background:var(--color-background-secondary);border-radius:4px;height:5px;overflow:hidden">
+          <div style="height:5px;border-radius:4px;width:${barW}%;background:${h.color}"></div>
+        </div>
+      </div>
+    </div>`;
+  });
+  el.innerHTML=html;
+}
+
+function toggleRoutine(id){
+  const r=state.routines.find(r=>r.id===id);
+  if(r)r.expanded=!r.expanded;
+  renderToday();
+}
+
+function toggleTask(rid,tid){
+  const r=state.routines.find(r=>r.id===rid);
+  if(!r)return;
+  const t=r.tasks.find(t=>t.id===tid);
+  if(t){t.done=!t.done;}
+  renderToday();
+}
+
+function deleteTask(rid,tid){
+  const r=state.routines.find(r=>r.id===rid);
+  if(r)r.tasks=r.tasks.filter(t=>t.id!==tid);
+  renderToday();
+}
+
+function quickAddTask(rid){
+  const input=document.getElementById('newTask_'+rid);
+  if(!input||!input.value.trim())return;
+  const r=state.routines.find(r=>r.id===rid);
+  if(r){r.tasks.push({id:Date.now(),name:input.value.trim(),sub:'',done:false,pomCount:0});}
+  renderToday();
+}
+
+function toggleHabit(hid,day){
+  const h=state.habits.find(h=>h.id===hid);
+  if(!h)return;
+  h.days[day]=h.days[day]?0:1;
+  h.streak=calcStreak(h.days);
+  renderHabits();
+}
+
+function calcStreak(days){
+  let s=0;
+  for(let i=days.length-1;i>=0;i--){if(days[i])s++;else break;}
+  return s;
+}
+
+function startPomForTask(rid,tid){
+  const r=state.routines.find(r=>r.id===rid);
+  if(!r)return;
+  const t=r.tasks.find(t=>t.id===tid);
+  state.pomSelectedTask={...t,routineId:rid};
+  switchTab('pomodoro');
+  setActiveNav(document.querySelectorAll('.bnav-item')[2]);
+}
+
+function selectPomTask(rid,tid){
+  const r=state.routines.find(r=>r.id===rid);
+  if(!r)return;
+  const t=r.tasks.find(t=>t.id===tid);
+  state.pomSelectedTask={...t,routineId:rid};
+  renderPomodoro();
+}
+
+function setPomPhase(phase){
+  if(state.pomTimer)clearInterval(state.pomTimer);
+  state.pomRunning=false;
+  state.pomPhase=phase;
+  state.pomMins=phase==='focus'?25:phase==='short'?5:15;
+  state.pomSecs=0;
+  renderPomodoro();
+}
+
+function togglePom(){
+  if(state.pomRunning){
+    clearInterval(state.pomTimer);
+    state.pomRunning=false;
+    renderPomodoro();
+  }else{
+    state.pomRunning=true;
+    state.pomTimer=setInterval(()=>{
+      if(state.pomSecs>0){state.pomSecs--;}
+      else if(state.pomMins>0){state.pomMins--;state.pomSecs=59;}
+      else{
+        clearInterval(state.pomTimer);
+        state.pomRunning=false;
+        if(state.pomPhase==='focus'){
+          state.pomTotalFocus+=25;
+          state.pomSession=Math.min(4,state.pomSession+1);
+          setPomPhase('short');
+        }else{setPomPhase('focus');}
+        return;
+      }
+      if(state.pomPhase==='focus')state.pomTotalFocus=Math.max(0,state.pomTotalFocus);
+      renderPomodoro();
+    },1000);
+    renderPomodoro();
+  }
+}
+
+function resetPom(){
+  if(state.pomTimer)clearInterval(state.pomTimer);
+  state.pomRunning=false;
+  state.pomMins=state.pomPhase==='focus'?25:state.pomPhase==='short'?5:15;
+  state.pomSecs=0;
+  renderPomodoro();
+}
+
+function skipPom(){
+  if(state.pomTimer)clearInterval(state.pomTimer);
+  state.pomRunning=false;
+  if(state.pomPhase==='focus'){
+    state.pomSession=Math.min(4,state.pomSession+1);
+    state.pomTotalFocus+=25;
+    setPomPhase('short');
+  }else{setPomPhase('focus');}
+}
+
+let currentTab='today';
+function switchTab(tab){
+  currentTab=tab;
+  ['today','habits','pomodoro','stats'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===tab?'block':'none';
+  });
+  document.querySelectorAll('.nav-tab').forEach((btn,i)=>{
+    const tabs=['today','habits','pomodoro','stats'];
+    btn.classList.toggle('active',tabs[i]===tab);
+  });
+  document.getElementById('fabBtn').style.display=tab==='today'||tab==='habits'?'flex':'none';
+  if(tab==='today')renderToday();
+  if(tab==='habits')renderHabits();
+  if(tab==='pomodoro')renderPomodoro();
+  if(tab==='stats')renderStats();
+}
+
+function setActiveNav(el){
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function openAddModal(mode){
+  mode=mode||'routine';
+  state.modalMode=mode;
+  state.selectedColor=0;
+  const modal=document.getElementById('addModal');
+  const title=document.getElementById('modalTitle');
+  const content=document.getElementById('modalContent');
+  modal.classList.add('open');
+  if(mode==='routine'){
+    title.textContent='Create new routine';
+    content.innerHTML=`
+      <div class="form-field">
+        <label class="form-label">Routine name</label>
+        <input class="form-input" id="rName" placeholder="e.g. Morning Routine">
+      </div>
+      <div class="form-field">
+        <label class="form-label">Color</label>
+        <div class="color-row">${COLORS.map((c,i)=>`<div class="color-dot ${i===0?'selected':''}" style="background:${c}" onclick="selectColor(${i})"></div>`).join('')}</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" onclick="createRoutine()">Create</button>
+      </div>`;
+  }else{
+    title.textContent='Add new habit';
+    content.innerHTML=`
+      <div class="form-field">
+        <label class="form-label">Habit name</label>
+        <input class="form-input" id="hName" placeholder="e.g. Read for 30 min">
+      </div>
+      <div class="form-field">
+        <label class="form-label">Color</label>
+        <div class="color-row">${COLORS.map((c,i)=>`<div class="color-dot ${i===0?'selected':''}" style="background:${c}" onclick="selectColor(${i})"></div>`).join('')}</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" onclick="createHabit()">Add</button>
+      </div>`;
+  }
+}
+
+function selectColor(i){
+  state.selectedColor=i;
+  document.querySelectorAll('.color-dot').forEach((d,j)=>d.classList.toggle('selected',i===j));
+}
+
+function createRoutine(){
+  const name=document.getElementById('rName')?.value.trim();
+  if(!name)return;
+  state.routines.push({id:Date.now(),name,color:COLORS[state.selectedColor],expanded:true,tasks:[]});
+  closeModal();renderToday();
+}
+
+function createHabit(){
+  const name=document.getElementById('hName')?.value.trim();
+  if(!name)return;
+  state.habits.push({id:Date.now(),name,streak:0,color:COLORS[state.selectedColor],days:[0,0,0,0,0,0,0]});
+  closeModal();renderHabits();
+}
+
+function closeModal(){
+  document.getElementById('addModal').classList.remove('open');
+}
+document.getElementById('addModal').addEventListener('click',e=>{if(e.target===document.getElementById('addModal'))closeModal();});
+
+renderToday();
+</script>
